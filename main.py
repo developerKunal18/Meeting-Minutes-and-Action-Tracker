@@ -1,155 +1,213 @@
-from parking_manager import ParkingManager
+from meeting_manager import MeetingManager
 
 
-manager = ParkingManager()
+manager = MeetingManager()
 
 
-def display_records(records):
-    if not records:
-        print("\nNo parking records found.")
+def display_meetings(meetings):
+    if not meetings:
+        print("\nNo meetings found.")
         return
 
-    print("\n" + "-" * 110)
+    print("\n" + "=" * 90)
+
+    for meeting in meetings:
+        print(f"\nMeeting ID   : {meeting['id']}")
+        print(f"Title        : {meeting['title']}")
+        print(f"Date         : {meeting['meeting_date']}")
+        print(f"Time         : {meeting['meeting_time']}")
+        print(f"Location     : {meeting['location']}")
+        print(f"Participants : {', '.join(meeting['participants'])}")
+        print(f"Agenda       : {meeting['agenda']}")
+        print(f"Discussion   : {meeting['discussion_notes'] or '-'}")
+
+        tasks = manager.get_meeting_tasks(meeting["id"])
+
+        print(f"Action Tasks : {len(tasks)}")
+
+        print("-" * 90)
+
+
+def display_tasks(tasks):
+    if not tasks:
+        print("\nNo action tasks found.")
+        return
+
+    print("\n" + "-" * 100)
     print(
-        f"{'ID':<5}"
-        f"{'Vehicle No.':<17}"
-        f"{'Owner':<18}"
-        f"{'Type':<10}"
-        f"{'Slot':<8}"
-        f"{'Entry Time':<22}"
-        f"{'Status':<12}"
+        f"{'ID':<6}"
+        f"{'Meeting':<10}"
+        f"{'Task':<25}"
+        f"{'Assigned To':<18}"
+        f"{'Due Date':<14}"
+        f"{'Priority':<12}"
+        f"{'Status':<15}"
     )
-    print("-" * 110)
+    print("-" * 100)
 
-    for record in records:
+    for task in tasks:
+        meeting = manager.get_meeting(task["meeting_id"])
+        meeting_title = meeting["title"] if meeting else "Unknown"
+
         print(
-            f"{record['id']:<5}"
-            f"{record['vehicle_number']:<17}"
-            f"{record['owner_name'][:16]:<18}"
-            f"{record['vehicle_type']:<10}"
-            f"{record['slot_number']:<8}"
-            f"{record['entry_time']:<22}"
-            f"{record['status']:<12}"
+            f"{task['id']:<6}"
+            f"{task['meeting_id']:<10}"
+            f"{task['task_title'][:23]:<25}"
+            f"{task['assigned_to'][:16]:<18}"
+            f"{task['due_date']:<14}"
+            f"{task['priority']:<12}"
+            f"{task['status']:<15}"
         )
 
-    print("-" * 110)
+    print("-" * 100)
 
 
-def vehicle_entry():
-    print("\n========== VEHICLE ENTRY ==========")
+def add_meeting():
+    print("\n========== ADD MEETING ==========")
 
     try:
-        vehicle_number = input("Vehicle Number: ")
-        owner_name = input("Owner Name: ")
-        vehicle_type = input("Vehicle Type (Car/Bike/Other): ")
-
-        record = manager.vehicle_entry(
-            vehicle_number,
-            owner_name,
-            vehicle_type
+        meeting = manager.add_meeting(
+            input("Meeting Title: "),
+            input("Meeting Date (YYYY-MM-DD): "),
+            input("Meeting Time (HH:MM): "),
+            input("Location: "),
+            input("Participants (comma separated): "),
+            input("Agenda: "),
+            input("Discussion Notes: ")
         )
 
-        print("\nVehicle entry recorded successfully!")
-        print(f"Parking ID : {record['id']}")
-        print(f"Slot Number: {record['slot_number']}")
-        print(f"Entry Time : {record['entry_time']}")
+        print("\nMeeting saved successfully!")
+        print(f"Meeting ID: {meeting['id']}")
 
     except ValueError as error:
         print(f"\nError: {error}")
 
 
-def vehicle_exit():
-    print("\n========== VEHICLE EXIT ==========")
+def view_meetings():
+    display_meetings(manager.get_all_meetings())
+
+
+def search_meetings():
+    keyword = input("\nSearch meeting title, participant, or location: ")
+    display_meetings(manager.search_meetings(keyword))
+
+
+def add_task():
+    print("\n========== ADD ACTION TASK ==========")
 
     try:
-        vehicle_number = input("Enter Vehicle Number: ")
+        meeting_id = int(input("Meeting ID: "))
 
-        record = manager.vehicle_exit(vehicle_number)
+        if meeting_id <= 0:
+            print("Meeting ID must be positive.")
+            return
 
-        print("\nVehicle exit recorded successfully!")
-        print(f"Vehicle      : {record['vehicle_number']}")
-        print(f"Slot Released: {record['slot_number']}")
-        print(f"Duration     : {record['duration_hours']} hour(s)")
-        print(f"Parking Fee  : Rs. {record['parking_fee']:.2f}")
-        print(f"Exit Time    : {record['exit_time']}")
+        task = manager.add_task(
+            meeting_id,
+            input("Task Title: "),
+            input("Assigned To: "),
+            input("Due Date (YYYY-MM-DD): "),
+            input("Priority (Low/Medium/High): ")
+        )
+
+        print("\nAction task added successfully!")
+        print(f"Task ID: {task['id']}")
 
     except ValueError as error:
         print(f"\nError: {error}")
 
 
-def view_parked_vehicles():
-    display_records(manager.get_active_records())
+def view_tasks():
+    display_tasks(manager.get_all_tasks())
 
 
-def view_all_records():
-    display_records(manager.get_all_records())
+def update_task():
+    print("\n========== UPDATE TASK ==========")
+
+    try:
+        task_id = int(input("Task ID: "))
+
+        if task_id <= 0:
+            print("Task ID must be positive.")
+            return
+
+        task = manager.get_task(task_id)
+
+        if task is None:
+            print("Task not found.")
+            return
+
+        print(f"Current Status: {task['status']}")
+
+        status = input(
+            "New Status (Pending/In Progress/Completed): "
+        )
+
+        updated = manager.update_task_status(task_id, status)
+
+        if updated:
+            print("Task status updated successfully.")
+
+    except ValueError as error:
+        print(f"\nError: {error}")
 
 
-def search_vehicle():
-    keyword = input("\nEnter Vehicle Number: ")
-    results = manager.search_vehicle(keyword)
-    display_records(results)
+def search_tasks():
+    keyword = input("\nSearch task title or assigned person: ")
+    display_tasks(manager.search_tasks(keyword))
 
 
-def view_available_slots():
-    available = manager.get_available_slots()
-
-    print("\n========== PARKING SLOTS ==========")
-    print(f"Total Slots    : {manager.total_slots}")
-    print(f"Available Slots: {len(available)}")
-    print(f"Occupied Slots : {manager.total_slots - len(available)}")
-
-    if available:
-        print("\nAvailable Slot Numbers:")
-        print(", ".join(map(str, available)))
-    else:
-        print("\nNo parking slots available.")
-
-    print("===================================")
+def overdue_tasks():
+    print("\n========== OVERDUE TASKS ==========")
+    display_tasks(manager.get_overdue_tasks())
 
 
-def parking_report():
+def meeting_report():
     report = manager.get_report()
 
-    print("\n========== PARKING REPORT ==========")
-    print(f"Total Records      : {report['total_records']}")
-    print(f"Currently Parked   : {report['currently_parked']}")
-    print(f"Completed Sessions : {report['completed_sessions']}")
-    print(f"Available Slots    : {report['available_slots']}")
-    print(f"Total Slots        : {report['total_slots']}")
-    print(f"Total Revenue      : Rs. {report['total_revenue']:.2f}")
+    print("\n========== MEETING REPORT ==========")
+    print(f"Total Meetings    : {report['total_meetings']}")
+    print(f"Total Tasks       : {report['total_tasks']}")
+    print(f"Pending Tasks     : {report['pending_tasks']}")
+    print(f"In Progress Tasks : {report['in_progress_tasks']}")
+    print(f"Completed Tasks   : {report['completed_tasks']}")
+    print(f"Overdue Tasks     : {report['overdue_tasks']}")
     print("====================================")
 
 
 def main():
+    actions = {
+        "1": add_meeting,
+        "2": view_meetings,
+        "3": search_meetings,
+        "4": add_task,
+        "5": view_tasks,
+        "6": update_task,
+        "7": search_tasks,
+        "8": overdue_tasks,
+        "9": meeting_report
+    }
+
     while True:
-        print("\n====================================")
-        print("     VEHICLE PARKING MANAGER")
-        print("====================================")
-        print("1. Vehicle Entry")
-        print("2. Vehicle Exit")
-        print("3. View Parked Vehicles")
-        print("4. View All Parking Records")
-        print("5. Search Vehicle")
-        print("6. View Available Parking Slots")
-        print("7. Parking Report")
-        print("8. Exit")
-        print("====================================")
+        print("\n======================================")
+        print("     MEETING MINUTES AND ACTION TRACKER")
+        print("======================================")
+        print("1. Add Meeting")
+        print("2. View All Meetings")
+        print("3. Search Meetings")
+        print("4. Add Action Task")
+        print("5. View All Tasks")
+        print("6. Update Task Status")
+        print("7. Search Tasks")
+        print("8. View Overdue Tasks")
+        print("9. Meeting Report")
+        print("10. Exit")
+        print("======================================")
 
         choice = input("Enter your choice: ").strip()
 
-        actions = {
-            "1": vehicle_entry,
-            "2": vehicle_exit,
-            "3": view_parked_vehicles,
-            "4": view_all_records,
-            "5": search_vehicle,
-            "6": view_available_slots,
-            "7": parking_report
-        }
-
-        if choice == "8":
-            print("\nThank you for using Vehicle Parking Manager!")
+        if choice == "10":
+            print("\nThank you for using Meeting Action Tracker!")
             break
 
         action = actions.get(choice)
@@ -157,7 +215,7 @@ def main():
         if action:
             action()
         else:
-            print("\nInvalid choice. Please select 1 to 8.")
+            print("\nInvalid choice. Select 1 to 10.")
 
 
 if __name__ == "__main__":
