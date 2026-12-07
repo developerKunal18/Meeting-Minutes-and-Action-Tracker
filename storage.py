@@ -6,16 +6,19 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 
 
-def load_data(filename, default):
+def load_data(filename):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     file_path = DATA_DIR / filename
 
     if not file_path.exists():
-        return default
+        return []
 
     try:
         with file_path.open("r", encoding="utf-8") as file:
             data = json.load(file)
+
+        if not isinstance(data, list):
+            raise RuntimeError(f"{filename} must contain a JSON list.")
 
         return data
 
