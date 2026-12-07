@@ -1,0 +1,28 @@
+Features:
+Register vehicle entry.
+Automatically assign available parking slots.
+Support cars, bikes, and other vehicles.
+Store vehicle number and owner details.
+Record entry and exit times.
+Calculate parking charges based on duration.
+Release parking slots after vehicle exit.
+Search parking records by vehicle number.
+View currently parked vehicles.
+Generate daily parking reports.
+Save records permanently using JSON.
+
+1. Project Folder Structure:
+Vehicle_Parking_Manager/
+│
+├── main.py
+├── parking_manager.py
+├── storage.py
+├── validators.py
+│
+├── data/
+│   ├── parking_records.json
+│   └── parking_config.json
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
