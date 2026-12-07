@@ -1,27 +1,26 @@
 Features:
-Register vehicle entry.
-Automatically assign available parking slots.
-Support cars, bikes, and other vehicles.
-Store vehicle number and owner details.
-Record entry and exit times.
-Calculate parking charges based on duration.
-Release parking slots after vehicle exit.
-Search parking records by vehicle number.
-View currently parked vehicles.
-Generate daily parking reports.
-Save records permanently using JSON.
+Schedule and record meetings.
+Store meeting date, time, location, and participants.
+Add agenda items and discussion notes.
+Assign action items to participants.
+Set task deadlines and priorities.
+Track tasks as Pending, In Progress, or Completed.
+Search meetings and action items.
+View overdue tasks.
+Generate meeting and task reports.
+Store data in JSON files.
 
-1. Project Folder Structure:
-Vehicle_Parking_Manager/
+1. Folder Structure:
+Meeting_Action_Tracker/
 │
 ├── main.py
-├── parking_manager.py
+├── meeting_manager.py
 ├── storage.py
 ├── validators.py
 │
 ├── data/
-│   ├── parking_records.json
-│   └── parking_config.json
+│   ├── meetings.json
+│   └── tasks.json
 │
 ├── requirements.txt
 ├── .gitignore
