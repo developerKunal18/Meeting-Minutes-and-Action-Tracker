@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, date
 
 
 def validate_text(value, field):
@@ -10,33 +10,38 @@ def validate_text(value, field):
     return value
 
 
-def validate_vehicle_number(value):
-    value = value.strip().upper().replace(" ", "")
-
-    if len(value) < 5 or len(value) > 15:
-        raise ValueError("Invalid vehicle number.")
-
-    return value
-
-
-def validate_vehicle_type(value):
-    allowed = ["Car", "Bike", "Other"]
-
-    for item in allowed:
-        if value.strip().lower() == item.lower():
-            return item
-
-    raise ValueError("Vehicle type must be Car, Bike, or Other.")
-
-
-def validate_positive_number(value, field):
+def validate_date(value, field):
     try:
-        number = int(value)
-
-        if number <= 0:
-            raise ValueError
-
-        return number
-
+        return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
-        raise ValueError(f"{field} must be a positive integer.")
+        raise ValueError(f"{field} must use YYYY-MM-DD format.")
+
+
+def validate_time(value):
+    try:
+        datetime.strptime(value, "%H:%M")
+        return value
+    except ValueError:
+        raise ValueError("Time must use HH:MM format (24-hour).")
+
+
+def validate_priority(value):
+    allowed = ["Low", "Medium", "High"]
+
+    for priority in allowed:
+        if value.strip().lower() == priority.lower():
+            return priority
+
+    raise ValueError("Priority must be Low, Medium, or High.")
+
+
+def validate_task_status(value):
+    allowed = ["Pending", "In Progress", "Completed"]
+
+    for status in allowed:
+        if value.strip().lower() == status.lower():
+            return status
+
+    raise ValueError(
+        "Status must be Pending, In Progress, or Completed."
+    )
